@@ -8,11 +8,11 @@ import { bsc } from "viem/chains"
 import { useAccount } from "wagmi"
 
 import { Icon } from "@/components/icon"
+import { LiquiditySettingsDialog, slippageBpsOf, useGasPrices, type GasSpeed, type LiquiditySettings, type Slippage } from "@/components/liquidity/liquidity-settings"
 import { CrossChainBuy } from "@/components/swap/cross-chain-buy"
 import { HoneypotWarning } from "@/components/swap/honeypot-warning"
 import { PriceImpactWarning } from "@/components/swap/price-impact-warning"
-import { ReferralBanner } from "@/components/swap/referral-banner"
-import { SlippageDialog } from "@/components/swap/slippage-dialog"
+import { FrenzyClaimCodeBanner, ReferralBanner } from "@/components/swap/referral-banner"
 import { SwapActionButton } from "@/components/swap/swap-action-button"
 import { SwapInfo } from "@/components/swap/swap-info"
 import { TokenAmountPanel } from "@/components/swap/token-amount-panel"
@@ -20,7 +20,6 @@ import { TokenSelectDialog } from "@/components/swap/token-select-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EVM_NATIVE_CURRENCY, PAY_CHAINS, SOLANA_CHAIN_ID, SOLANA_NATIVE_CURRENCY, type PayCoin } from "@/config/cross-chain"
-import { DEFAULT_SLIPPAGE_BPS } from "@/config/protocol"
 import { BNB_TOKEN, DEFAULT_SWAP_PAIR, isNativeToken, isSameToken, type Token } from "@/config/tokens"
 import { useT } from "@/i18n/i18n-provider"
 import type { AggregatorId } from "@/lib/aggregators"
@@ -55,11 +54,14 @@ export function SwapCard() {
   const isLive = useSwapsLive()
   const inviteRef = useAcceptedInvite()
   const mevProtection = useMevProtection()
+  const gasPrices = useGasPrices()
   const [fromToken, setFromToken] = useState<Token>(DEFAULT_SWAP_PAIR.from)
   const [toToken, setToToken] = useState<Token>(DEFAULT_SWAP_PAIR.to)
   const [payCoin, setPayCoin] = useState<PayCoin>()
   const [amountInput, setAmountInput] = useState("")
-  const [slippageBps, setSlippageBps] = useState(DEFAULT_SLIPPAGE_BPS)
+  const [gasSpeed, setGasSpeed] = useState<GasSpeed>("default")
+  const [slippage, setSlippage] = useState<Slippage>("auto")
+  const [isExactApproval, setIsExactApproval] = useState(false)
   const [preferredAggregator, setPreferredAggregator] = useState<AggregatorId>()
   const [followedWalletChainId, setFollowedWalletChainId] = useState(walletChainId)
   const [followedSolanaAddress, setFollowedSolanaAddress] = useState(solanaAddress)
@@ -74,6 +76,15 @@ export function SwapCard() {
     setFollowedSolanaAddress(solanaAddress)
     const solanaCoin = nativePayCoinOf(SOLANA_CHAIN_ID)
     if (solanaAddress && solanaCoin) selectPayCoin(solanaCoin)
+  }
+
+  const settings: LiquiditySettings = { gasSpeed, slippage, isMevProtected: mevProtection.isOn }
+  const slippageBps = slippageBpsOf(slippage)
+
+  function changeSettings(next: LiquiditySettings) {
+    setGasSpeed(next.gasSpeed)
+    setSlippage(next.slippage)
+    if (next.isMevProtected !== mevProtection.isOn) mevProtection.setIsOn(next.isMevProtected)
   }
 
   const amountIn = parseAmountInput(amountInput, fromToken.decimals)
@@ -131,13 +142,15 @@ export function SwapCard() {
   return (
     <div className="mx-auto w-full max-w-md space-y-4">
       <ReferralBanner invitedBy={inviteRef} />
+      <FrenzyClaimCodeBanner invitedBy={inviteRef} />
       <Card>
         <CardHeader className="flex items-center justify-between">
           <CardTitle>{t.swap.title}</CardTitle>
-          <SlippageDialog
-            slippageBps={slippageBps}
-            onSlippageChange={setSlippageBps}
-            mevProtection={{ isOn: mevProtection.isOn, onChange: mevProtection.setIsOn }}
+          <LiquiditySettingsDialog
+            settings={settings}
+            gasPrices={gasPrices}
+            onChange={changeSettings}
+            exactApproval={{ isOn: isExactApproval, onChange: setIsExactApproval }}
           />
         </CardHeader>
         <CardContent className="space-y-4">
@@ -203,6 +216,8 @@ export function SwapCard() {
                 preferredAggregator={preferredAggregator}
                 isBuyingHoneypot={isHoneypot(safety)}
                 isMevProtected={mevProtection.isOn}
+                isExactApproval={isExactApproval}
+                gasPrice={gasPrices[gasSpeed]}
                 onSwapped={handleSwapped}
               />
             </>

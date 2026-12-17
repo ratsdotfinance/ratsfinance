@@ -9,6 +9,7 @@ interface TokenAmountPanelProps {
   tokenSelect: ReactNode
   balanceLabel?: string
   onFillPercent?: (percent: number) => void
+  fillPercents?: readonly number[]
   maxLabel?: string
   isLoading?: boolean
   footer?: ReactNode
@@ -25,6 +26,7 @@ export function TokenAmountPanel({
   tokenSelect,
   balanceLabel,
   onFillPercent,
+  fillPercents = FILL_PERCENTS,
   maxLabel,
   isLoading,
   footer,
@@ -36,7 +38,7 @@ export function TokenAmountPanel({
         <span className="text-xs font-extrabold tracking-[0.053em] text-muted-foreground uppercase">{label}</span>
         {balanceLabel && onFillPercent && (
           <div className="flex gap-1">
-            {FILL_PERCENTS.map((percent) => (
+            {fillPercents.map((percent) => (
               <button
                 key={percent}
                 type="button"

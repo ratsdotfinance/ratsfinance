@@ -1,5 +1,6 @@
 import type { Address } from "viem"
 
+import { WBNB_ADDRESS } from "@/config/fusion"
 import { NATIVE_TOKEN } from "@/lib/rats-router"
 
 export interface Token {
@@ -16,6 +17,7 @@ const BEP20_DECIMALS = 18
 const HUE_DEGREES = 360
 
 export const BNB_TOKEN: Token = { symbol: "BNB", name: "BNB", address: NATIVE_TOKEN, decimals: 18, logoColor: "oklch(0.8 0.16 85)" }
+export const WBNB_TOKEN: Token = { symbol: "WBNB", name: "Wrapped BNB", address: WBNB_ADDRESS, decimals: 18, logoColor: "oklch(0.8 0.16 85)" }
 export const USDT_TOKEN: Token = {
   symbol: "USDT",
   name: "Tether USD",
@@ -34,7 +36,14 @@ export const RATS_TOKEN: Token = {
   logoUrl: "/icon.png",
 }
 
-const USDC_TOKEN: Token = { symbol: "USDC", name: "USD Coin", address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", decimals: BEP20_DECIMALS, logoColor: "oklch(0.6 0.14 250)" }
+export const USDC_TOKEN: Token = { symbol: "USDC", name: "USD Coin", address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", decimals: BEP20_DECIMALS, logoColor: "oklch(0.6 0.14 250)" }
+export const USD1_TOKEN: Token = {
+  symbol: "USD1",
+  name: "World Liberty Financial USD",
+  address: "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+  decimals: BEP20_DECIMALS,
+  logoColor: "oklch(0.75 0.12 90)",
+}
 
 // Always first in the token picker, above the trending tokens.
 export const PINNED_TOKENS: readonly Token[] = [BNB_TOKEN, RATS_TOKEN, USDT_TOKEN, USDC_TOKEN]

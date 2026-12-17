@@ -14,9 +14,14 @@ export const CONTRACTS = {
   referral: requiredAddress("NEXT_PUBLIC_RATS_REFERRAL_ADDRESS", process.env.NEXT_PUBLIC_RATS_REFERRAL_ADDRESS),
 } as const
 
+export function liquidityContractAddress() {
+  return requiredAddress("NEXT_PUBLIC_RATS_LIQUIDITY_ADDRESS", process.env.NEXT_PUBLIC_RATS_LIQUIDITY_ADDRESS)
+}
+
 // Routers replaced by a newer one. Their trades still count on Stats, profiles, teams and the frenzy leaderboard.
 const RETIRED_ROUTERS: readonly Address[] = [getAddress("0x7efDEFDBB853cC59D77efa605f7AE004C32718F4")]
 if (RETIRED_ROUTERS.includes(CONTRACTS.router)) throw new Error("NEXT_PUBLIC_RATS_ROUTER_ADDRESS is a retired router")
 export const ALL_ROUTERS: Address[] = [CONTRACTS.router, ...RETIRED_ROUTERS]
 
 export const EXPLORER_ADDRESS_URL = "https://bscscan.com/address"
+export const EXPLORER_TX_URL = "https://bscscan.com/tx"

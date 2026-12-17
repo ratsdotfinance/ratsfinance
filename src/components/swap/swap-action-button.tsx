@@ -26,6 +26,8 @@ interface SwapActionButtonProps {
   preferredAggregator?: AggregatorId
   isBuyingHoneypot: boolean
   isMevProtected: boolean
+  isExactApproval: boolean
+  gasPrice: bigint | undefined
   onSwapped: () => void
 }
 
@@ -56,6 +58,8 @@ export function SwapActionButton({
   preferredAggregator,
   isBuyingHoneypot,
   isMevProtected,
+  isExactApproval,
+  gasPrice,
   onSwapped,
 }: SwapActionButtonProps) {
   const t = useT()
@@ -72,7 +76,7 @@ export function SwapActionButton({
     return chooseRoute(await fetchExecutableRoutes(address), preferredAggregator)
   }
 
-  const actions = useSwapActions({ fromToken, account: address, quotedRoute, refreshQuote, isMevProtected, onSwapped })
+  const actions = useSwapActions({ fromToken, account: address, quotedRoute, refreshQuote, isMevProtected, isExactApproval, gasPrice, onSwapped })
 
   function resolveState(): ButtonState {
     const labels = t.swap.action

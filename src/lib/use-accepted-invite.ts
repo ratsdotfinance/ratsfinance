@@ -3,9 +3,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef } from "react"
 import { isAddressEqual, type Address } from "viem"
-import { useAccount, useSignMessage } from "wagmi"
+import { bsc } from "viem/chains"
+import { useAccount, usePublicClient, useSignMessage } from "wagmi"
 
 import { INVITE_ENDPOINT, inviteAcceptanceMessage, type SavedInvite } from "@/lib/invite-acceptance"
+import { inviterChainIncludes } from "@/lib/referral"
 import { useInvitedBy } from "@/lib/use-inviter"
 
 export function savedInviteKey(wallet?: Address) {
@@ -49,9 +51,16 @@ export function useAcceptedInvite() {
   const { signMessageAsync } = useSignMessage()
   const askedWallets = useRef(new Set<Address>())
   const { data: saved } = useSavedInvite(address)
+  const publicClient = usePublicClient({ chainId: bsc.id })
+  const { data: isLoopLink } = useQuery({
+    queryKey: ["invite-link-loop", address, browserRef],
+    queryFn: () => inviterChainIncludes(publicClient as NonNullable<typeof publicClient>, browserRef as Address, address as Address),
+    enabled: publicClient !== undefined && address !== undefined && browserRef !== undefined,
+    staleTime: Infinity,
+  })
 
   useEffect(() => {
-    if (!address || !browserRef || !saved || saved.ref || saved.isLocked) return
+    if (!address || !browserRef || !saved || saved.ref || saved.isLocked || isLoopLink !== false) return
     if (isAddressEqual(address, browserRef) || askedWallets.current.has(address)) return
     askedWallets.current.add(address)
 
@@ -59,9 +68,10 @@ export function useAcceptedInvite() {
       .then((signature) => saveInvite(address, browserRef, signature))
       .then((ref) => queryClient.setQueryData<SavedInvite>(savedInviteKey(address), { ref, isLocked: false }))
       .catch(() => undefined)
-  }, [address, browserRef, saved, signMessageAsync, queryClient])
+  }, [address, browserRef, saved, isLoopLink, signMessageAsync, queryClient])
 
   // A locked wallet shows its contract inviter, or none, whatever this browser holds.
-  const linkInviter = browserRef && address && isAddressEqual(browserRef, address) ? undefined : browserRef
+  const isLinkUsable = !address || (browserRef !== undefined && !isAddressEqual(browserRef, address) && isLoopLink === false)
+  const linkInviter = isLinkUsable ? browserRef : undefined
   return saved?.isLocked ? saved.lockedInviter : (saved?.ref ?? linkInviter)
 }

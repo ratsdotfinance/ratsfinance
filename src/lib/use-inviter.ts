@@ -14,7 +14,7 @@ import { isValidInviteRef, normalizeShortCode } from "@/lib/referral"
 // code that changes hands later cannot move this browser's invite to someone else.
 // The invite link opened last wins and is saved, so the inviter stays after the link leaves the URL. Browser storage
 // can be cleared or blocked (private mode); the link in the URL still works for that visit.
-const STORED_INVITER_KEY = "rats-swap:invite-ref"
+const STORED_INVITER_KEY = "rats-swap:invite-ref-v2"
 // The browser's storage event only reaches other tabs, so this tab announces its own changes.
 const INVITER_CHANGED_EVENT = "rats-swap:invite-ref-changed"
 

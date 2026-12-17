@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
-import { erc20Abi, WaitForTransactionReceiptTimeoutError, type Address, type Hash } from "viem"
+import { erc20Abi, maxUint256, WaitForTransactionReceiptTimeoutError, type Address, type Hash } from "viem"
 import { bsc } from "viem/chains"
 import { useConfig, useReadContract, useWriteContract } from "wagmi"
 import { getPublicClient, waitForTransactionReceipt } from "wagmi/actions"
@@ -32,6 +32,8 @@ interface SwapActionsParams {
   refreshQuote: () => Promise<QuotedRoute>
   // Ask the wallet, before its first swap, to send through the protected RPC.
   isMevProtected: boolean
+  isExactApproval: boolean
+  gasPrice: bigint | undefined
   onSwapped: () => void
 }
 
@@ -39,7 +41,7 @@ function explorerTxUrl(hash: Hash) {
   return `${bsc.blockExplorers.default.url}/tx/${hash}`
 }
 
-export function useSwapActions({ fromToken, account, quotedRoute, refreshQuote, isMevProtected, onSwapped }: SwapActionsParams) {
+export function useSwapActions({ fromToken, account, quotedRoute, refreshQuote, isMevProtected, isExactApproval, gasPrice, onSwapped }: SwapActionsParams) {
   const t = useT().swap.toast
   const wagmiConfig = useConfig()
   const { writeContractAsync } = useWriteContract()
@@ -76,7 +78,8 @@ export function useSwapActions({ fromToken, account, quotedRoute, refreshQuote, 
         address: fromToken.address,
         abi: erc20Abi,
         functionName: "approve",
-        args: [quotedRoute.router, quotedRoute.quote.amountIn],
+        args: [quotedRoute.router, isExactApproval ? quotedRoute.quote.amountIn : maxUint256],
+        gasPrice,
       })
       await waitForTransactionReceipt(wagmiConfig, { chainId: bsc.id, hash })
       await allowance.refetch()
@@ -97,7 +100,7 @@ export function useSwapActions({ fromToken, account, quotedRoute, refreshQuote, 
     if (!publicClient) throw new Error("BNB Chain is not configured")
     // Also stops a swap that would revert before the wallet opens.
     const gasEstimate = await publicClient.estimateContractGas(request)
-    return writeContractAsync({ ...request, chainId: bsc.id, gas: (gasEstimate * (PERCENT + GAS_HEADROOM_PERCENT)) / PERCENT })
+    return writeContractAsync({ ...request, chainId: bsc.id, gas: (gasEstimate * (PERCENT + GAS_HEADROOM_PERCENT)) / PERCENT, gasPrice })
   }
 
   function swap() {

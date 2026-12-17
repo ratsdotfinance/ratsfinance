@@ -21,8 +21,9 @@ import { cn } from "@/lib/utils"
 const MAX_ROWS_SHOWN = 110
 
 interface TokenSelectDialogProps {
-  selected: Token
+  selected?: Token
   onSelect: (token: Token) => void
+  pinnedTokens?: readonly Token[]
   payCoin?: PayCoin
   onSelectPayCoin?: (coin: PayCoin) => void
 }
@@ -116,15 +117,15 @@ function useTokenAtAddress(address?: Address) {
   return { token: importedToken(address, { symbol, name, decimals, logoUrl }), isLoading }
 }
 
-function PastedTokenResult({ address, selected, onPick }: { address: Address; selected: Token; onPick: (token: Token) => void }) {
+function PastedTokenResult({ address, selected, onPick }: { address: Address; selected: Token | undefined; onPick: (token: Token) => void }) {
   const t = useT().swap.tokenSelect
   const { token, isLoading } = useTokenAtAddress(address)
   if (isLoading) return <p className="py-8 text-center font-semibold text-muted-foreground">{t.lookingUp}</p>
   if (!token) return <p className="py-8 text-center font-semibold text-muted-foreground">{t.notAToken}</p>
-  return <TokenRow token={token} isSelected={isSameToken(token, selected)} note={t.imported} onPick={() => onPick(token)} />
+  return <TokenRow token={token} isSelected={selected !== undefined && isSameToken(token, selected)} note={t.imported} onPick={() => onPick(token)} />
 }
 
-export function TokenSelectDialog({ selected, onSelect, payCoin, onSelectPayCoin }: TokenSelectDialogProps) {
+export function TokenSelectDialog({ selected, onSelect, pinnedTokens = PINNED_TOKENS, payCoin, onSelectPayCoin }: TokenSelectDialogProps) {
   const t = useT().swap.tokenSelect
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -134,7 +135,7 @@ export function TokenSelectDialog({ selected, onSelect, payCoin, onSelectPayCoin
   const trendingTokens = useTrendingTokens() ?? []
   const trimmedQuery = query.trim()
   // Nothing typed: the pinned tokens, then what is trending. Typing searches everything.
-  const candidates = trimmedQuery === "" ? [...PINNED_TOKENS, ...trendingTokens] : [...trendingTokens, ...allTokens]
+  const candidates = trimmedQuery === "" ? [...pinnedTokens, ...trendingTokens] : [...trendingTokens, ...allTokens]
   const visibleTokens = withoutRepeats(candidates)
     .filter((token) => matchesSearch(token, query))
     .slice(0, MAX_ROWS_SHOWN)
@@ -183,7 +184,7 @@ export function TokenSelectDialog({ selected, onSelect, payCoin, onSelectPayCoin
       </InputGroup>
       <div className="-mx-2 max-h-[min(24rem,50dvh)] space-y-1 overflow-y-auto overscroll-contain px-2">
         {visibleTokens.map((token) => (
-          <TokenRow key={token.address} token={token} isSelected={!payCoin && isSameToken(token, selected)} onPick={() => pick(token)} />
+          <TokenRow key={token.address} token={token} isSelected={!payCoin && selected !== undefined && isSameToken(token, selected)} onPick={() => pick(token)} />
         ))}
         {pastedAddress && <PastedTokenResult address={pastedAddress} selected={selected} onPick={pick} />}
         {visibleTokens.length === 0 && !pastedAddress && <p className="py-8 text-center font-semibold text-muted-foreground">{t.empty}</p>}
@@ -200,11 +201,17 @@ export function TokenSelectDialog({ selected, onSelect, payCoin, onSelectPayCoin
       }}
     >
       <DialogTrigger render={<Button variant="outline" className="h-11 shrink-0 gap-2 px-2 pr-3 text-foreground normal-case hover:text-foreground" />}>
-        <span className="relative shrink-0">
-          <TokenLogo token={shownToken} className="size-7" />
-          {payCoin && <ChainBadge chainId={payCoin.chainId} />}
-        </span>
-        <span className="max-w-24 truncate">{shownToken.symbol}</span>
+        {shownToken ? (
+          <>
+            <span className="relative shrink-0">
+              <TokenLogo token={shownToken} className="size-7" />
+              {payCoin && <ChainBadge chainId={payCoin.chainId} />}
+            </span>
+            <span className="max-w-24 truncate">{shownToken.symbol}</span>
+          </>
+        ) : (
+          <span className="pl-1">{t.title}</span>
+        )}
         <Icon icon={ArrowDown01Icon} className="text-muted-foreground" />
       </DialogTrigger>
       <DialogContent className={cn("gap-4", onSelectPayCoin && "sm:max-w-lg")}>

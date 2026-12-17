@@ -31,7 +31,6 @@ export const REFERRAL_QUERY_PARAM = "ref"
 
 // 1% matches Relay's own automatic setting; 0.5% made volatile tokens fail on normal price moves.
 export const DEFAULT_SLIPPAGE_BPS = 100
-export const SLIPPAGE_PRESETS_BPS = [50, 100, 300] as const
 export const MAX_SLIPPAGE_BPS = 5_000
 
 // A swap that loses more than this share of its value to price impact gets a red warning before it is sent.

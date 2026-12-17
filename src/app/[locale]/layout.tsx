@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Nunito, Nunito_Sans } from "next/font/google"
 import { notFound } from "next/navigation"
-import { Suspense, type ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -55,14 +55,16 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
 
   return (
     <html lang={localeTag(locale)} suppressHydrationWarning className={cn("h-full antialiased", nunito.variable, nunitoSans.variable)}>
+      <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+      </head>
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale}>
           <Providers locale={locale}>
             <SiteHeader />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:py-12">{children}</main>
             <SiteFooter locale={locale} />
-            <Suspense fallback={null}>
-            </Suspense>
           </Providers>
         </I18nProvider>
       </body>

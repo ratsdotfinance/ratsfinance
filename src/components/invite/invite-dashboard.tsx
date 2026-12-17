@@ -92,7 +92,7 @@ function ConnectedDashboard({ address }: { address: Address }) {
         <div className="space-y-6">
           <InviteLinkCard address={address} />
           {stats && level1ShareBps !== undefined ? (
-            <GiveBackCard key={stats.giveBackBps} savedBps={stats.giveBackBps} level1ShareBps={level1ShareBps} />
+            <GiveBackCard key={stats.giveBackBps} savedBps={stats.giveBackBps} />
           ) : (
             <Skeleton className="h-20 w-full rounded-3xl" />
           )}

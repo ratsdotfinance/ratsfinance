@@ -19,7 +19,6 @@ const GIVE_BACK_STEP_BPS = 500
 
 interface GiveBackCardProps {
   savedBps: number
-  level1ShareBps: number
 }
 
 function ConfirmDialog({
@@ -56,14 +55,13 @@ function ConfirmDialog({
   )
 }
 
-export function GiveBackCard({ savedBps, level1ShareBps }: GiveBackCardProps) {
+export function GiveBackCard({ savedBps }: GiveBackCardProps) {
   const t = useT().invite.giveBack
   const { run, write, isBusy } = useContractAction()
   const isOn = savedBps > 0
   const [isSwitchedOn, setIsSwitchedOn] = useState(isOn)
   const lowestBps = Math.max(savedBps, GIVE_BACK_STEP_BPS)
   const [chosenBps, setChosenBps] = useState(lowestBps)
-  const friendsShareBps = (level1ShareBps * chosenBps) / BPS_DENOMINATOR
   const isAtMax = savedBps >= MAX_GIVE_BACK_BPS
 
   function save() {
@@ -97,8 +95,8 @@ export function GiveBackCard({ savedBps, level1ShareBps }: GiveBackCardProps) {
             />
           </div>
           <div className="space-y-2.5 rounded-2xl border-2 border-dashed p-4 text-sm">
-            <InfoRow label={t.friendsEarn}>{t.ofTheirFees(formatBps(friendsShareBps))}</InfoRow>
-            <InfoRow label={t.youKeep}>{t.ofTheirFees(formatBps(level1ShareBps - friendsShareBps))}</InfoRow>
+            <InfoRow label={t.friendsEarn}>{t.ofYourReward(formatBps(chosenBps))}</InfoRow>
+            <InfoRow label={t.youKeep}>{t.ofYourReward(formatBps(BPS_DENOMINATOR - chosenBps))}</InfoRow>
           </div>
           {chosenBps > savedBps && <ConfirmDialog chosenBps={chosenBps} isOn={isOn} disabled={isBusy} isBusy={isBusy} onConfirm={save} />}
         </CardContent>

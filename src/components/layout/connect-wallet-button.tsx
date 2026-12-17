@@ -24,6 +24,7 @@ interface ConnectWalletButtonProps {
 const WIDEST_ADDRESS_LABEL = "0xDD…DDDD"
 const DETECTED_WALLET_STATES = [WalletReadyState.Installed, WalletReadyState.Loadable]
 const SOLANA_LOGO_URL = payChainOf(SOLANA_CHAIN_ID).logoUrl
+const EVM_WALLET_CHAINS = [BNB_PAY_CHAIN, ...PAY_CHAINS.filter((payChain) => payChain.evmChain)]
 
 const walletRowClassName =
   "flex w-full items-center gap-3 rounded-2xl border-2 border-transparent px-3 py-2.5 text-left font-extrabold select-none hover:bg-muted active:bg-muted"
@@ -60,10 +61,11 @@ interface WalletChooserProps {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   evmAddress?: string
+  evmChainId?: number
   onPickEvm: () => void
 }
 
-function WalletChooser({ isOpen, onOpenChange, evmAddress, onPickEvm }: WalletChooserProps) {
+function WalletChooser({ isOpen, onOpenChange, evmAddress, evmChainId, onPickEvm }: WalletChooserProps) {
   const t = useT()
   const solana = useWallet()
   const [isPickingSolana, setIsPickingSolana] = useState(false)
@@ -94,11 +96,13 @@ function WalletChooser({ isOpen, onOpenChange, evmAddress, onPickEvm }: WalletCh
           <SolanaWalletList onPicked={close} />
         ) : (
           <div className="-mx-2 space-y-1 px-2">
-            <button type="button" onClick={pickEvm} className={walletRowClassName}>
-              {chainLogo(BNB_PAY_CHAIN.logoUrl)}
-              <span className="min-w-0 flex-1 truncate">{t.wallet.evmWallet}</span>
-              {evmAddress && <span className="shrink-0 text-sm text-muted-foreground">{evmAddress}</span>}
-            </button>
+            {EVM_WALLET_CHAINS.map((walletChain) => (
+              <button key={walletChain.id} type="button" onClick={pickEvm} className={walletRowClassName}>
+                {chainLogo(walletChain.logoUrl)}
+                <span className="min-w-0 flex-1 truncate">{walletChain.name}</span>
+                {evmAddress && evmChainId === walletChain.id && <span className="shrink-0 text-sm text-muted-foreground">{evmAddress}</span>}
+              </button>
+            ))}
             {solanaAddress ? (
               <div className={cn(walletRowClassName, "hover:bg-transparent active:bg-transparent")}>
                 {chainLogo(SOLANA_LOGO_URL)}
@@ -190,6 +194,7 @@ export function ConnectWalletButton({ size = "sm", className, offersSolana = fal
                 isOpen={isChooserOpen}
                 onOpenChange={setIsChooserOpen}
                 evmAddress={isConnected ? account.displayName : undefined}
+                evmChainId={isConnected ? chain.id : undefined}
                 onPickEvm={openEvm}
               />
             )}

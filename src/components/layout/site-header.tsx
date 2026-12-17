@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowDataTransferVerticalIcon, BookOpen01Icon, UserGroupIcon } from "@hugeicons/core-free-icons"
+import { ArrowDataTransferVerticalIcon, BookOpen01Icon, DropletIcon, UserGroupIcon } from "@hugeicons/core-free-icons"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -18,12 +18,13 @@ import { cn } from "@/lib/utils"
 
 interface NavItem {
   path: string
-  labelKey: keyof Pick<Dictionary["nav"], "swap" | "invite" | "docs">
+  labelKey: keyof Pick<Dictionary["nav"], "swap" | "liquidity" | "invite" | "docs">
   icon: IconSvgElement
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
   { path: "/", labelKey: "swap", icon: ArrowDataTransferVerticalIcon },
+  { path: "/liquidity", labelKey: "liquidity", icon: DropletIcon },
   { path: "/invite", labelKey: "invite", icon: UserGroupIcon },
   { path: "/docs", labelKey: "docs", icon: BookOpen01Icon },
 ]
